@@ -1,0 +1,97 @@
+FIELD PULSE METRIC CALCULATION REFERENCE
+
+1. CORE DEFINITIONS
+
+DISPATCH FEE INVOICES
+The system identifies an invoice as a "Dispatch Fee" (Estimate Opportunity) if the total_amount matches one of these exact values:
+- $119.00 (Standard Zone 1)
+- $270.00 (Standard Zone 2 / Emergency)
+- $107.10 (Discounted)
+
+$0 INVOICES
+- Definition: Any invoice where total_amount == 0.
+- Treatment: Counts as 1 Opportunity (Loss). Never counts as a Win (Conversion = 0).
+
+CONVERSION CRITERIA
+An invoice counts as a "Win" (Standalone) if:
+1. Status: Paid, Partially Paid, OR Unpaid (As per your request).
+2. Value: total_amount > 0.
+3. Type: It is NOT a Dispatch Fee (Dispatch Fees are only wins if linked).
+
+---
+
+2. HYBRID ATTRIBUTION LOGIC (LINKING)
+
+Configuration: Window = 90 Days. Matching = Customer Name.
+
+LOGIC STEPS:
+For every Dispatch Fee Invoice (Invoice A):
+1. Look ahead < 90 days for a Work Invoice (Invoice B) with same Customer Name.
+2. Invoice B must be > $0 and NOT a Dispatch Fee.
+
+SCENARIO A: SAME USER (e.g. Chris Dispatch -> Chris Work)
+- Invoice A (Dispatch): 1 Opp, 1 Win (Attributed to Chris on Date A).
+- Invoice B (Work): 0 Opp, 0 Win (Excluded as Secondary). Revenue included.
+- NET: 1 Opp / 1 Win.
+
+SCENARIO B: DIFFERENT USERS (e.g. Chris Dispatch -> Aiden Work)
+- Invoice A (Dispatch): 1 Opp, 1 Win (Attributed to Chris on Date A).
+- Invoice B (Work): 1 Opp, 1 Win (Attributed to Aiden on Date B).
+- NET: 2 Opps / 2 Wins.
+
+SCENARIO C: UNLINKED (Lost Lead)
+- Invoice A (Dispatch): 1 Opp, 0 Win.
+- NET: 1 Opp / 0 Wins.
+
+---
+
+3. METRIC FORMULAS
+
+A. CONVERSION RATE (%)
+Formula: (Converted Invoices / Total Opportunities) * 100
+
+Total Opportunities Includes:
+- All Dispatch Fees
+- All Standalone Work Invoices (NOT "Member Secondary")
+- All $0 Invoices
+
+Converted Invoices Includes:
+- Linked Dispatch Fees
+- Standalone Work Invoices (> $0, Paid/Unpaid, Not Secondary)
+
+B. AVERAGE SALE ($)
+Formula: Total Revenue / Converted Invoices
+
+- Total Revenue: Sum of amount_paid from ALL invoices (Dispatch + Work + Secondary).
+- Converted Invoices: Same as above.
+
+C. REVENUE PER LEAD ($)
+Formula: Total Revenue / Total Opportunities
+
+---
+
+4. MANUAL VERIFICATION EXAMPLE
+
+Data:
+1. Nov 1: Chris - Dispatch Fee ($119). (Links to Dec 1).
+2. Nov 15: Chris - $0 Invoice (Site Visit).
+3. Dec 1: Chris - Work Invoice ($1,000). (Linked to Nov 1).
+
+Calculations (November Bar):
+- Item 1 (Dispatch): Linked? Yes. Opp: 1, Conv: 1, Rev: $119.
+- Item 2 ($0 Inv): Opp: 1, Conv: 0, Rev: $0.
+- Item 3 (Work): Secondary (Same User). Opp: 0, Conv: 0. Rev: $1,000 (Credited).
+
+November Stats:
+- Opps: 2
+- Convs: 1
+- Rate: 50%
+
+December Stats:
+- Opps: 0
+- Convs: 0
+- Rate: N/A
+
+Company Average:
+- Uses Strict Logic (Same as above). 
+- Item 3 is always Global Secondary.

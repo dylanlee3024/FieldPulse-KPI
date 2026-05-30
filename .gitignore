@@ -1,0 +1,51 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials/
+"API Key.txt.txt"
+API Key.txt.txt
+
+# Databases (contain customer/business data)
+*.db
+*.sqlite
+*.sqlite3
+
+# CSV exports (contain business data)
+*.csv
+
+# Dependencies
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.Python
+
+# Build output
+dist/
+build/
+*.egg-info/
+*.egg
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# API documentation (keep .txt version, skip PDF)
+*.pdf
+
+# Debug / scratch files
+debug_*.py
+check_*.py
+inspect_*.py
+test_orphan_linking.py
